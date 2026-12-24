@@ -1,14 +1,9 @@
-# gomoku-master 素材與授權
+# 權利與第三方聲明｜gomoku-master（五子棋大師）
 
-起始程式、通用翻譯與工具來自本機 webapp-kit，包含既有 MIT 授權的共用部分，保留原聲明。示範圖示由 tools/icons.mjs 繪製，使用系統字型。TaiOne 僅作個人筆名，商標已查核過，不再重複查核。正式發行前依共用規則查核產品名稱、網站服務、隱私及第三方權利。
-
-| 內容與來源 | 權利人與授權 | 修改與散布條件 | 聲明位置及查核日期 |
-| --- | --- | --- | --- |
-
-## 歷史版本
-
-每次封存核對原版 LICENSE、第三方素材與再散布條件，保留原始署名及完整授權。封存自乾淨的單檔，為隔離偏好、限制連線與下載加入必要程式，未新增外部服務。歷史檔不載入統計，排除重大風險版時也要撤下檔案。
-
-## 瀏覽統計（2026-12-20）
-
-正式站以 [GoatCounter 計數端點](https://www.goatcounter.com/help/pixel) 統計連線瀏覽。未散布第三方統計程式。固定路徑和標題，排除網址參數、操作與輸入。服務會處理 IP 與瀏覽器資訊以辨識工作階段。見[隱私說明](https://www.goatcounter.com/help/privacy)和[使用條款](https://www.goatcounter.com/help/terms)。公開說明見 README，下載版不啟用。
+- **專案授權（專案例外）**：本專案因整合 GPL-3.0 五子棋／連珠世界冠軍級引擎 **Rapfi Mix9svq NNUE WASM**，整體依 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 散布，完整條文見根目錄 [LICENSE](../LICENSE)。若需 MIT 授權版本，請改用輕量版 `../gomoku`。
+- **UI 與共用規則層**：單向同步自同層輕量版 `../gomoku`（原創 MIT 程式碼），依相容條款併入本 GPL-3.0 作品。
+- **第三方元件**：
+  1. **Rapfi Mix9svq NNUE Single-Threaded WASM（`vendor/rapfi/rapfi-single-simd128.js`, `rapfi-single-simd128.wasm`, `rapfi.data`）**：來自 `dhbloo/rapfi` 與 `dhbloo/gomoku-calculator` 官方單執行緒 SIMD128 WebAssembly 建置，內含 Free-style 與 Renju 專用 Mix9svq NNUE 神經網路權重，依 **GPL-3.0-or-later** 授權使用，完整來源保留於 `vendor/rapfi/SOURCE.md` 與 `vendor/rapfi/COPYING.md`。
+  2. **`qr.js`**：取自 `@paulmillr/qr` 0.3.0 的 QR 編碼部分，依 **MIT License** 使用（Copyright © 2023 Paul Miller）。
+- **TaiOne 筆名商標**：依共用規範 `legal.md` 沿用既有查核紀錄。
+- **隱私與統計**：僅在正式站 `https://peterkuo.github.io/gomoku-master/` 連線開啟時以共用 GoatCounter 統計單純頁面瀏覽，不傳送棋譜、盤面或房號。

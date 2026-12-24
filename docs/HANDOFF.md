@@ -1,41 +1,36 @@
-# gomoku-master 接手紀錄
+# Gomoku Master（五子棋大師）專案交接現況
 
-## 施工前查核與適用條件
+> 最後更新：2026-12-25｜現行版本：`v001`｜授權：`GPL-3.0-or-later`
+> 正式站：https://peterkuo.github.io/gomoku-master/
+> 閱讀順序：`AGENTS.md` → `docs/HANDOFF.md` → `docs/KNOWLEDGE.md` → `../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md`
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 目前狀態
 
-## 預覽編號
+- **已完成**：整合單執行緒 SIMD128 **Rapfi Mix9svq NNUE WASM** 引擎於背景 Web Worker（免 COOP/COEP），完整支援自由規則（`rule 0`）與連珠禁手規則（`rule 4`）雙神經網路權重；承繼輕量版 `lite-ai.js` 跑 L1–L5，L6 與 `◎ 評估`（原生 `YXNBEST 3`）全火力跑 Rapfi 並支援 `opponentLevel` 預期勝率換算。
+- **驗收狀態**：`verify.mjs`＋`gomoku-master.test.mjs` 全綠燈；`offline.html` 透過未用規則區段歸零壓縮至 GitHub 50 MB 警告線以下（~37.3 MB）。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 常用指令
 
-## 歷史版本
+```powershell
+# 從 ../gomoku 單向同步共用 UI 與 lite-ai.js（絕不反向寫回）
+node tools/sync-ui.mjs
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+# 建置單檔離線版與完整測試
+node tools/offline.mjs
+node --test tools/verify.mjs tests/gomoku-master.test.mjs
 
-## 正式站瀏覽統計
+# 本機／區網預覽（預設 http://127.0.0.1:4173/）
+node tools/preview.mjs
+node tools/preview.mjs --lan <LAN_IP>
+```
 
-- 使用 taione 的 GoatCounter，限定正式站 /gomoku-master/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+## 已知限制
 
-## 共用測試清單
+- 內含 Mix9svq NNUE 權重檔（`vendor/rapfi/rapfi.data`），首次載入流量較大；舊裝置若不支援 WASM SIMD128 會自動回退至 `lite-ai.js` 備援。
+- 因內建 Rapfi（GPL-3.0），全站採 **GPL-3.0-or-later** 授權；需 MIT 輕量版請改用 `../gomoku`。
 
-依 webapp-kit 的 publishing.md 把 gomoku-master 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+## 下一步
 
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+1. GitHub Pages 上線後實測手機／桌機瀏覽器載入 Rapfi Worker（自由／連珠雙規則切換）與 `offline.html` 離線執行。
+2. 確認 GoatCounter `/gomoku-master/` 正式站收件，並於 `webApps` 公開目錄同步登錄。
+3. 日後上游 `../gomoku` 更新共用介面或 `ai.js` 時，依 `sync-ui.mjs → offline.mjs → verify.mjs` 順序重發。
