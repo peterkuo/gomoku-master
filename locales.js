@@ -175,7 +175,12 @@ const messages = {
     "assistUpdated": "Computer assist set to: {mode}",
     "assistDeclined": "Opponent declined the assist change.",
     "pvpAccept": "Accept",
-    "pvpDecline": "Decline"
+    "pvpDecline": "Decline",
+    "shareAppLink": "Share app link",
+    "shareAppLinkDesc": "Share or copy clean link without room code or board state",
+    "errorEscapeMsg": "Something went wrong. Reload or reset settings to recover.",
+    "errorReloadBtn": "Reload",
+    "errorResetBtn": "Reset settings"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -351,7 +356,12 @@ const messages = {
     "assistUpdated": "電腦輔助已更新為：{mode}",
     "assistDeclined": "對手拒絕變更電腦輔助。",
     "pvpAccept": "同意",
-    "pvpDecline": "拒絕"
+    "pvpDecline": "拒絕",
+    "shareAppLink": "分享這個 App",
+    "shareAppLinkDesc": "分享或複製乾淨網址（不含房號與盤面資訊）",
+    "errorEscapeMsg": "發生未預期的錯誤，可重新載入或重設設定恢復。",
+    "errorReloadBtn": "重新載入",
+    "errorResetBtn": "重設設定"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -527,7 +537,12 @@ const messages = {
     "assistUpdated": "电脑辅助已更新为：{mode}",
     "assistDeclined": "对手拒绝变更电脑辅助。",
     "pvpAccept": "同意",
-    "pvpDecline": "拒绝"
+    "pvpDecline": "拒绝",
+    "shareAppLink": "分享这个 App",
+    "shareAppLinkDesc": "分享或复制干净网址（不含房号与盘面信息）",
+    "errorEscapeMsg": "发生未预期的错误，可重新加载或重置设置恢复。",
+    "errorReloadBtn": "重新加载",
+    "errorResetBtn": "重置设置"
   },
   "ja": {
     "name": "日本語",
@@ -703,7 +718,12 @@ const messages = {
     "assistUpdated": "AIアシストを変更しました：{mode}",
     "assistDeclined": "相手が変更を辞退しました。",
     "pvpAccept": "同意",
-    "pvpDecline": "拒否"
+    "pvpDecline": "拒否",
+    "shareAppLink": "アプリを共有",
+    "shareAppLinkDesc": "部屋番号や盤面を含まないきれいなURLを共有・コピー",
+    "errorEscapeMsg": "予期しないエラーが発生しました。再読み込みまたは設定を初期化してください。",
+    "errorReloadBtn": "再読み込み",
+    "errorResetBtn": "設定を初期化"
   },
   "ko": {
     "name": "한국어",
@@ -879,7 +899,12 @@ const messages = {
     "assistUpdated": "AI 지원 설정됨: {mode}",
     "assistDeclined": "상대가 변경 요청을 거절했습니다.",
     "pvpAccept": "수락",
-    "pvpDecline": "거절"
+    "pvpDecline": "거절",
+    "shareAppLink": "앱 링크 공유",
+    "shareAppLinkDesc": "방 코드나 판 정보 없는 깨끗한 링크 공유 또는 복사",
+    "errorEscapeMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 설정을 초기화하세요.",
+    "errorReloadBtn": "새로고침",
+    "errorResetBtn": "설정 초기화"
   },
   "es": {
     "name": "Español",
@@ -1055,7 +1080,12 @@ const messages = {
     "assistUpdated": "Asistencia IA cambiada a: {mode}",
     "assistDeclined": "El rival rechazó el cambio.",
     "pvpAccept": "Aceptar",
-    "pvpDecline": "Rechazar"
+    "pvpDecline": "Rechazar",
+    "shareAppLink": "Compartir enlace de la app",
+    "shareAppLinkDesc": "Comparte o copia un enlace limpio sin sala ni posición",
+    "errorEscapeMsg": "Algo salió mal. Recarga o restablece los ajustes para continuar.",
+    "errorReloadBtn": "Recargar",
+    "errorResetBtn": "Restablecer ajustes"
   },
   "pt": {
     "name": "Português",
@@ -1231,7 +1261,12 @@ const messages = {
     "assistUpdated": "Assistência IA definida para: {mode}",
     "assistDeclined": "O oponente recusou a alteração.",
     "pvpAccept": "Aceitar",
-    "pvpDecline": "Recusar"
+    "pvpDecline": "Recusar",
+    "shareAppLink": "Compartilhar link do app",
+    "shareAppLinkDesc": "Compartilhe ou copie o link limpo sem sala nem posição",
+    "errorEscapeMsg": "Algo deu errado. Recarregue ou redefina as configurações.",
+    "errorReloadBtn": "Recarregar",
+    "errorResetBtn": "Redefinir"
   },
   "fr": {
     "name": "Français",
@@ -1407,7 +1442,12 @@ const messages = {
     "assistUpdated": "Assistance IA réglée sur : {mode}",
     "assistDeclined": "L’adversaire a refusé le changement.",
     "pvpAccept": "Accepter",
-    "pvpDecline": "Refuser"
+    "pvpDecline": "Refuser",
+    "shareAppLink": "Partager le lien",
+    "shareAppLinkDesc": "Partager ou copier un lien propre sans salon ni partie",
+    "errorEscapeMsg": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
+    "errorReloadBtn": "Recharger",
+    "errorResetBtn": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -1583,7 +1623,12 @@ const messages = {
     "assistUpdated": "Computerhilfe geändert auf: {mode}",
     "assistDeclined": "Gegner hat die Änderung abgelehnt.",
     "pvpAccept": "Annehmen",
-    "pvpDecline": "Ablehnen"
+    "pvpDecline": "Ablehnen",
+    "shareAppLink": "App-Link teilen",
+    "shareAppLinkDesc": "Sauberen Link ohne Raumcode oder Stellung teilen bzw. kopieren",
+    "errorEscapeMsg": "Ein Fehler ist aufgetreten. Neu laden oder Einstellungen zurücksetzen.",
+    "errorReloadBtn": "Neu laden",
+    "errorResetBtn": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -1759,7 +1804,12 @@ const messages = {
     "assistUpdated": "Assistenza IA impostata su: {mode}",
     "assistDeclined": "L’avversario ha rifiutato la modifica.",
     "pvpAccept": "Accetta",
-    "pvpDecline": "Rifiuta"
+    "pvpDecline": "Rifiuta",
+    "shareAppLink": "Condividi link app",
+    "shareAppLinkDesc": "Condividi o copia il link pulito senza stanza né posizione",
+    "errorEscapeMsg": "Si è verificato un errore. Ricarica o ripristina le impostazioni.",
+    "errorReloadBtn": "Ricarica",
+    "errorResetBtn": "Ripristina"
   },
   "ru": {
     "name": "Русский",
@@ -1935,7 +1985,12 @@ const messages = {
     "assistUpdated": "Помощь ИИ изменена: {mode}",
     "assistDeclined": "Соперник отклонил изменение.",
     "pvpAccept": "Принять",
-    "pvpDecline": "Отклонить"
+    "pvpDecline": "Отклонить",
+    "shareAppLink": "Поделиться ссылкой",
+    "shareAppLinkDesc": "Поделиться чистой ссылкой без кода комнаты и позиции",
+    "errorEscapeMsg": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
+    "errorReloadBtn": "Перезагрузить",
+    "errorResetBtn": "Сбросить настройки"
   },
   "tr": {
     "name": "Türkçe",
@@ -2111,7 +2166,12 @@ const messages = {
     "assistUpdated": "YZ desteği ayarlandı: {mode}",
     "assistDeclined": "Rakip değişikliği reddetti.",
     "pvpAccept": "Kabul et",
-    "pvpDecline": "Reddet"
+    "pvpDecline": "Reddet",
+    "shareAppLink": "Uygulama bağlantısını paylaş",
+    "shareAppLinkDesc": "Oda kodu veya tahta durumu olmadan temiz bağlantıyı paylaş/kopyala",
+    "errorEscapeMsg": "Bir sorun oluştu. Yeniden yükleyin veya ayarları sıfırlayın.",
+    "errorReloadBtn": "Yeniden yükle",
+    "errorResetBtn": "Ayarları sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -2287,7 +2347,12 @@ const messages = {
     "assistUpdated": "تم ضبط مساعدة الحاسوب على: {mode}",
     "assistDeclined": "رفض الخصم تغيير المساعدة.",
     "pvpAccept": "قبول",
-    "pvpDecline": "رفض"
+    "pvpDecline": "رفض",
+    "shareAppLink": "مشاركة رابط التطبيق",
+    "shareAppLinkDesc": "مشاركة أو نسخ رابط نظيف دون رمز الغرفة أو الرقعة",
+    "errorEscapeMsg": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط الإعدادات.",
+    "errorReloadBtn": "إعادة التحميل",
+    "errorResetBtn": "إعادة ضبط الإعدادات"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2463,7 +2528,12 @@ const messages = {
     "assistUpdated": "कंप्यूटर सहायता सेट की गई: {mode}",
     "assistDeclined": "प्रतिद्वंद्वी ने बदलाव अस्वीकार कर दिया।",
     "pvpAccept": "स्वीकार करें",
-    "pvpDecline": "अस्वीकार करें"
+    "pvpDecline": "अस्वीकार करें",
+    "shareAppLink": "ऐप लिंक साझा करें",
+    "shareAppLinkDesc": "रूम कोड या बोर्ड स्थिति के बिना साफ़ लिंक साझा या कॉपी करें",
+    "errorEscapeMsg": "कुछ गलत हुआ। पुनः लोड करें या सेटिंग्स रीसेट करें।",
+    "errorReloadBtn": "पुनः लोड करें",
+    "errorResetBtn": "सेटिंग्स रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2639,7 +2709,12 @@ const messages = {
     "assistUpdated": "কম্পিউটার সহায়তা নির্ধারিত: {mode}",
     "assistDeclined": "প্রতিপক্ষ পরিবর্তনটি প্রত্যাখ্যান করেছে।",
     "pvpAccept": "গ্রহণ",
-    "pvpDecline": "প্রত্যাখ্যান"
+    "pvpDecline": "প্রত্যাখ্যান",
+    "shareAppLink": "অ্যাপ লিংক শেয়ার করুন",
+    "shareAppLinkDesc": "রুম কোড বা বোর্ড অবস্থা ছাড়া পরিষ্কার লিংক শেয়ার বা কপি করুন",
+    "errorEscapeMsg": "একটি ত্রুটি ঘটেছে। পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
+    "errorReloadBtn": "পুনরায় লোড",
+    "errorResetBtn": "সেটিংস রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2815,7 +2890,12 @@ const messages = {
     "assistUpdated": "Bantuan AI diatur ke: {mode}",
     "assistDeclined": "Lawan menolak perubahan bantuan.",
     "pvpAccept": "Terima",
-    "pvpDecline": "Tolak"
+    "pvpDecline": "Tolak",
+    "shareAppLink": "Bagikan tautan aplikasi",
+    "shareAppLinkDesc": "Bagikan atau salin tautan bersih tanpa kode ruang atau posisi papan",
+    "errorEscapeMsg": "Terjadi kesalahan. Muat ulang atau atur ulang setelan.",
+    "errorReloadBtn": "Muat ulang",
+    "errorResetBtn": "Atur ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2991,7 +3071,12 @@ const messages = {
     "assistUpdated": "Hỗ trợ AI đã đổi thành: {mode}",
     "assistDeclined": "Đối thủ đã từ chối thay đổi.",
     "pvpAccept": "Đồng ý",
-    "pvpDecline": "Từ chối"
+    "pvpDecline": "Từ chối",
+    "shareAppLink": "Chia sẻ liên kết ứng dụng",
+    "shareAppLinkDesc": "Chia sẻ hoặc sao chép liên kết sạch không kèm mã phòng hay thế cờ",
+    "errorEscapeMsg": "Đã xảy ra lỗi. Tải lại hoặc đặt lại cài đặt để khôi phục.",
+    "errorReloadBtn": "Tải lại",
+    "errorResetBtn": "Đặt lại cài đặt"
   },
   "th": {
     "name": "ไทย",
@@ -3167,7 +3252,12 @@ const messages = {
     "assistUpdated": "เปลี่ยนตัวช่วยคอมพิวเตอร์เป็น: {mode}",
     "assistDeclined": "คู่แข่งปฏิเสธการเปลี่ยนแปลง",
     "pvpAccept": "ตกลง",
-    "pvpDecline": "ปฏิเสธ"
+    "pvpDecline": "ปฏิเสธ",
+    "shareAppLink": "แชร์ลิงก์แอป",
+    "shareAppLinkDesc": "แชร์หรือคัดลอกลิงก์สะอาดโดยไม่รวมรหัสห้องหรือกระดาน",
+    "errorEscapeMsg": "เกิดข้อผิดพลาด โปรดโหลดใหม่หรือรีเซ็ตการตั้งค่า",
+    "errorReloadBtn": "โหลดใหม่",
+    "errorResetBtn": "รีเซ็ตการตั้งค่า"
   }
 };
 

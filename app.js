@@ -7,16 +7,121 @@
   const LEVEL_KEY = 'gomoku-master.level';
   const RULE_KEY = 'gomoku-master.rule';
   const EVAL_STRENGTH_KEY = 'gomoku-master.evalStrength';
+  const PREFS_KEY = 'gomoku-master.prefs';
+  const PREFS_SCHEMA = 1;
+
+  // Safe storage helpers (strictly use getItem/setItem/removeItem for archive isolation).
+  function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeStorageSet(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch {}
+  }
+  function safeStorageRemove(key) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+
+  function sanitizePrefs(raw, E) {
+    const out = {
+      schemaVersion: PREFS_SCHEMA,
+      language: null,
+      level: 4,
+      rule: E.RULES.FREE,
+      evalStrength: 'deep',
+      showForbidden: true
+    };
+    if (!raw || typeof raw !== 'object') return out;
+    if (typeof raw.language === 'string') {
+      const m = matchLanguage(raw.language);
+      if (m) out.language = m;
+    }
+    if (typeof raw.level === 'number' && Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= 6) {
+      out.level = raw.level;
+    } else if (typeof raw.level === 'string') {
+      const lv = Number(raw.level);
+      if (Number.isInteger(lv) && lv >= 1 && lv <= 6) out.level = lv;
+    }
+    if (raw.rule === E.RULES.RENJU || raw.rule === E.RULES.FREE) out.rule = raw.rule;
+    if (raw.evalStrength === 'fast' || raw.evalStrength === 'deep' || raw.evalStrength === 'ultra') {
+      out.evalStrength = raw.evalStrength;
+    }
+    if (typeof raw.showForbidden === 'boolean') out.showForbidden = raw.showForbidden;
+    return out;
+  }
 
   const E = GomokuEngine;
   const AI = GomokuAI;
   const Classics = typeof GomokuClassics !== 'undefined' ? GomokuClassics : { GAMES: [], getTitle: g => g.id, getNote: () => '' };
   const P2P = GomokuP2P;
 
+  // --- Load versioned preferences with corrupt-JSON fallback & legacy key migration ---
+  let prefs = sanitizePrefs(null, E);
+  (() => {
+    const rawJson = safeStorageGet(PREFS_KEY);
+    if (rawJson !== null) {
+      try {
+        const parsed = JSON.parse(rawJson);
+        if (parsed && typeof parsed === 'object') {
+          prefs = sanitizePrefs(parsed, E);
+          return;
+        }
+      } catch {}
+      // Corrupt JSON falls back safely to defaults (do not fall through to stale legacy keys).
+      prefs = sanitizePrefs(null, E);
+      return;
+    }
+    // Migrate legacy individual keys safely for pre-schemaVersion users
+    const legacyLv = Number(safeStorageGet(LEVEL_KEY));
+    prefs = sanitizePrefs({
+      language: safeStorageGet(LANG_KEY),
+      level: Number.isInteger(legacyLv) && legacyLv >= 1 && legacyLv <= 6 ? legacyLv : 4,
+      rule: safeStorageGet(RULE_KEY),
+      evalStrength: safeStorageGet(EVAL_STRENGTH_KEY),
+      showForbidden: true
+    }, E);
+  })();
+
+  function savePrefs(patch) {
+    prefs = sanitizePrefs({ ...prefs, ...patch, schemaVersion: PREFS_SCHEMA }, E);
+    safeStorageSet(PREFS_KEY, JSON.stringify(prefs));
+    if ('language' in patch) {
+      if (prefs.language) safeStorageSet(LANG_KEY, prefs.language);
+      else safeStorageRemove(LANG_KEY);
+    }
+    if ('level' in patch) safeStorageSet(LEVEL_KEY, String(prefs.level));
+    if ('rule' in patch) safeStorageSet(RULE_KEY, prefs.rule);
+    if ('evalStrength' in patch) safeStorageSet(EVAL_STRENGTH_KEY, prefs.evalStrength);
+  }
+
+  function resetAllPrefs() {
+    safeStorageRemove(PREFS_KEY);
+    safeStorageRemove(LANG_KEY);
+    safeStorageRemove(LEVEL_KEY);
+    safeStorageRemove(RULE_KEY);
+    safeStorageRemove(EVAL_STRENGTH_KEY);
+  }
+
+  // --- Global error recovery escape hatch ---
+  let errorEscapeShown = false;
+  function showErrorEscape(err) {
+    if (errorEscapeShown) return;
+    const msg = String((err && (err.message || err.reason || err)) || '');
+    if (/AbortError|ResizeObserver loop/i.test(msg)) return;
+    errorEscapeShown = true;
+    const banner = el('errorEscapeBanner');
+    if (banner) banner.hidden = false;
+  }
+  window.addEventListener('error', ev => {
+    if (ev && ev.message === 'Script error.' && !ev.error) return;
+    showErrorEscape(ev && (ev.error || ev.message));
+  });
+  window.addEventListener('unhandledrejection', ev => {
+    showErrorEscape(ev && ev.reason);
+  });
+
   // --- Language setup ---
   const languageEl = el('language');
-  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang')) || prefs.language;
   el('version').textContent = RELEASE;
   languageEl.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) languageEl.add(new Option(text.name, code));
@@ -30,29 +135,18 @@
   }
 
   // --- App state ---
-  let savedLevel = 4;
-  let savedRule = E.RULES.FREE;
-  let savedEvalStrength = 'deep';
-  try {
-    const lv = Number(localStorage.getItem(LEVEL_KEY));
-    if (lv >= 1 && lv <= 6) savedLevel = lv;
-    const rl = localStorage.getItem(RULE_KEY);
-    if (rl === E.RULES.RENJU || rl === E.RULES.FREE) savedRule = rl;
-    const es = localStorage.getItem(EVAL_STRENGTH_KEY);
-    if (es === 'fast' || es === 'deep' || es === 'ultra') savedEvalStrength = es;
-  } catch {}
-
   let mode = 'ai'; // 'ai' | 'local' | 'online' | 'study' | 'setup'
-  let aiLevel = savedLevel;
+  let aiLevel = prefs.level;
   let humanColor = E.BLACK;
-  let state = E.createState(savedRule);
+  let state = E.createState(prefs.rule);
   let aiThinking = false;
   let aiTimer = null;
   let evalOn = false;
   let evalResults = [];
-  let evalStrength = savedEvalStrength;
-  let showForbidden = true;
+  let evalStrength = prefs.evalStrength;
+  let showForbidden = prefs.showForbidden;
   let toastTimer = null;
+  let toastFadeTimer = null;
   let lastActionEl = null;
 
   // Study mode state
@@ -67,13 +161,13 @@
   // Endgame setup state
   let setupBoard = new Uint8Array(E.CELLS);
   let setupTurn = E.BLACK;
-  let setupRule = savedRule;
+  let setupRule = prefs.rule;
   let setupBrush = E.BLACK;
   let setupPrevMode = 'ai';
   let setupPrevState = null;
 
   // Dialog draft state for New Game
-  let draftRule = savedRule;
+  let draftRule = prefs.rule;
   let draftSide = E.BLACK;
 
   // Online P2P & 2P Computer Assist state
@@ -149,7 +243,9 @@
     const prefix = opts.warn ? '⚠ ' : '✓ ';
     toast.textContent = prefix + msg;
     toast.classList.toggle('is-warn', Boolean(opts.warn));
-    if (toastTimer) clearTimeout(toastTimer);
+    toast.classList.remove('is-leaving');
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastFadeTimer) { clearTimeout(toastFadeTimer); toastFadeTimer = null; }
     if (typeof toast.showPopover === 'function') {
       try {
         if (toast.matches(':popover-open')) toast.hidePopover();
@@ -186,13 +282,19 @@
       toast.style.bottom = '';
     }
 
+    const totalMs = opts.ms || 1800;
+    const fadeLead = Math.min(220, Math.max(0, totalMs - 100));
+    toastFadeTimer = setTimeout(() => {
+      toast.classList.add('is-leaving');
+      toastFadeTimer = null;
+    }, totalMs - fadeLead);
     toastTimer = setTimeout(() => {
       if (typeof toast.hidePopover === 'function') {
         try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
       }
-      toast.classList.remove('is-open');
+      toast.classList.remove('is-open', 'is-leaving');
       toastTimer = null;
-    }, opts.ms || 2500);
+    }, totalMs);
   }
 
   async function copyText(str, okMsg, anchorEl) {
@@ -710,7 +812,7 @@
     studyReturnBackup = null;
     if (mode === 'study' || mode === 'setup') mode = 'ai';
     const nextRule = ruleOverride || state.rule;
-    try { localStorage.setItem(RULE_KEY, nextRule); } catch {}
+    savePrefs({ rule: nextRule });
     state = E.createState(nextRule);
     el('pvpRuleSelect').value = state.rule;
     el('pvpLocalRuleSelect').value = state.rule;
@@ -786,18 +888,20 @@
 
   el('evalStrengthSelect').onchange = () => {
     evalStrength = el('evalStrengthSelect').value || 'deep';
-    try { localStorage.setItem(EVAL_STRENGTH_KEY, evalStrength); } catch {}
+    savePrefs({ evalStrength });
     if (evalOn) renderAll();
   };
 
   el('forbiddenToggleBtn').onclick = () => {
     showForbidden = !showForbidden;
+    savePrefs({ showForbidden });
     renderAll();
   };
 
   levelSelect.onchange = () => {
-    aiLevel = Number(levelSelect.value) || 3;
-    try { localStorage.setItem(LEVEL_KEY, String(aiLevel)); } catch {}
+    const lv = Number(levelSelect.value);
+    aiLevel = Number.isInteger(lv) && lv >= 1 && lv <= 6 ? lv : 4;
+    savePrefs({ level: aiLevel });
     if (evalOn && mode === 'ai') renderAll();
   };
 
@@ -1122,7 +1226,7 @@
     mode = 'ai';
     humanColor = setupTurn;
     studyReturnBackup = null;
-    try { localStorage.setItem(RULE_KEY, setupRule); } catch {}
+    savePrefs({ rule: setupRule });
     renderAll();
   };
 
@@ -1252,7 +1356,31 @@
     shareDialog.showModal();
   }
 
+  function buildCleanShareUrl() {
+    if (typeof GOMOKU_CONFIG !== 'undefined' && GOMOKU_CONFIG.publicUrl) {
+      return GOMOKU_CONFIG.publicUrl;
+    }
+    if (location.protocol === 'file:') return 'https://peterkuo.github.io/gomoku-master/';
+    return location.origin + location.pathname;
+  }
+
   el('quickShareBtn').onclick = () => openShareDialog();
+
+  el('shareCleanLinkBtn').onclick = async () => {
+    const btn = el('shareCleanLinkBtn');
+    const url = buildCleanShareUrl();
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: tr('appTitle'), url });
+        showToast(tr('sharedBoard'), { anchor: btn });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const copied = await copyText(url, tr('copiedLink'), btn);
+    if (!copied) showToast(url, { warn: true, anchor: btn, ms: 2600 });
+  };
 
   el('shareRoomLinkBtn').onclick = () => {
     if (!pvpSession) return;
@@ -1664,10 +1792,7 @@
 
   languageEl.onchange = () => {
     langChoice = matchLanguage(languageEl.value);
-    try {
-      if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
-      else localStorage.removeItem(LANG_KEY);
-    } catch {}
+    savePrefs({ language: langChoice });
     if (location.protocol !== 'file:') {
       const url = new URL(location.href);
       url.searchParams.delete('lang');
@@ -1677,6 +1802,25 @@
   };
   window.addEventListener('languagechange', () => { if (!langChoice) translate(); });
   el('help').onclick = () => helpDialog.showModal();
+  if (el('errorEscapeReload')) {
+    el('errorEscapeReload').onclick = () => { location.replace(location.href); };
+  }
+  if (el('errorEscapeReset')) {
+    el('errorEscapeReset').onclick = () => {
+      resetAllPrefs();
+      location.replace(location.href);
+    };
+  }
+  document.addEventListener('keydown', ev => {
+    if (ev.defaultPrevented || ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const tag = ev.target && ev.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+    if (ev.key === '?') {
+      ev.preventDefault();
+      if (helpDialog.open) helpDialog.close();
+      else if (!document.querySelector('dialog[open]')) helpDialog.showModal();
+    }
+  });
 
   // --- Load shared URL position or room on startup ---
   const params = new URLSearchParams(location.search);

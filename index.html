@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Gomoku Master — offline 15x15 Gomoku & Renju powered by Rapfi Mix9svq NNUE WASM (world-champion AI) with Multi-PV evaluation, move history, and online P2P rooms.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gomoku Master">
+  <meta property="og:description" content="Gomoku Master — offline 15x15 Gomoku & Renju powered by Rapfi Mix9svq NNUE WASM (world-champion AI) with Multi-PV evaluation, move history, and online P2P rooms.">
+  <meta property="og:url" content="https://peterkuo.github.io/gomoku-master/">
+  <meta property="og:image" content="https://peterkuo.github.io/gomoku-master/icons/app-512.png">
   <title>Gomoku Master</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -327,6 +332,10 @@
       <span id="shareRoomDesc" class="export-pair-desc"></span>
     </div>
     <div class="export-grid">
+      <button id="shareCleanLinkBtn" type="button" class="export-card export-card-wide export-card-primary">
+        <strong data-text="shareAppLink">Share app link</strong>
+        <span data-text="shareAppLinkDesc">Share or copy clean link without room code or board state</span>
+      </button>
       <button id="shareBoardBtn" type="button" class="export-card export-card-wide">
         <strong data-text="shareBoard">Share board image + link</strong>
         <span data-text="shareBoardDesc">Export crisp PNG board with position link</span>
@@ -440,5 +449,12 @@
   </dialog>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
+  <div id="errorEscapeBanner" class="error-escape" role="alert" hidden>
+    <span id="errorEscapeText" data-text="errorEscapeMsg">Something went wrong. Reload or reset settings to recover.</span>
+    <div class="error-escape-actions">
+      <button id="errorEscapeReload" type="button" class="small-btn primary-btn" data-text="errorReloadBtn">Reload</button>
+      <button id="errorEscapeReset" type="button" class="small-btn danger-btn" data-text="errorResetBtn">Reset settings</button>
+    </div>
+  </div>
 </body>
 </html>

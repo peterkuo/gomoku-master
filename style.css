@@ -5,12 +5,14 @@
   --btn: #e7e2d5;
   --btn-active: #dcd5c4;
   --ink: #2c2a26;
-  --muted: #6c655a;
+  --muted: #5c564c;
   --line: #d6cfc0;
   --accent: #38574a;
   --accent-ink: #ffffff;
   --danger: #a53d33;
   --board-frame: #b5884a;
+  --radius: 12px;
+  --tap-min: 44px;
   --top-gap: 24px;
   background: var(--bg);
   color: var(--ink);
@@ -65,8 +67,8 @@ main {
 }
 
 .topbar button, .topbar select {
-  min-height: 36px;
-  padding: 4px 8px;
+  min-height: var(--tap-min);
+  padding: 4px 9px;
 }
 
 .title-group {
@@ -126,11 +128,11 @@ main {
 }
 
 button, select, input, #offline {
-  min-width: 36px;
-  min-height: 38px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   font: inherit;
   border: 0;
-  border-radius: 10px;
+  border-radius: calc(var(--radius) - 2px);
   background: var(--btn);
   color: var(--ink);
   padding: 6px 10px;
@@ -141,26 +143,34 @@ button, select, input, #offline {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
 }
 
 select {
   font-size: 0.86rem;
-  padding-inline: 7px;
+  padding-inline: 8px;
   min-width: 0;
-  max-width: 8.5rem;
+  max-width: 8.8rem;
 }
 
-#language { max-width: 7.4rem; }
-#levelSelect { max-width: 7.4rem; }
+#language { max-width: 7.6rem; }
+#levelSelect { max-width: 7.6rem; }
 
-#quickShareBtn {
-  min-width: 36px;
-  min-height: 36px;
+#quickShareBtn, #help {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0;
-  border-radius: 10px;
+  border-radius: calc(var(--radius) - 2px);
 }
 
-button:active { background: var(--btn-active); }
+button:hover:not(:disabled):not([aria-pressed="true"]),
+select:hover:not(:disabled) {
+  filter: brightness(0.965);
+}
+button:active:not(:disabled) {
+  background: var(--btn-active);
+  transform: scale(0.98);
+}
 button:disabled { opacity: 0.42; cursor: default; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
@@ -277,9 +287,9 @@ button:disabled { opacity: 0.42; cursor: default; }
 }
 .small-btn {
   min-width: 0;
-  min-height: 28px;
-  padding: 3px 10px;
-  font-size: 0.78rem;
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
   font-weight: 600;
   border-radius: 8px;
 }
@@ -373,10 +383,10 @@ button:disabled { opacity: 0.42; cursor: default; }
 .board-wrap {
   width: 100%;
   height: auto;
-  max-width: min(100%, calc(100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 188px));
+  max-width: min(100%, calc(100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 196px));
   max-height: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 4px;
   background: var(--board-frame);
   box-shadow: 0 6px 20px rgba(64, 46, 24, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -423,11 +433,12 @@ button:disabled { opacity: 0.42; cursor: default; }
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  min-height: 46px;
+  min-height: 48px;
   padding: 5px 2px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(44, 42, 38, 0.05);
 }
 
 .action-bar button[aria-pressed="true"] {
@@ -499,7 +510,7 @@ button:disabled { opacity: 0.42; cursor: default; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
-.setup-actions button { min-height: 38px; font-size: 0.8rem; padding: 4px 6px; min-width: 0; }
+.setup-actions button { min-height: var(--tap-min); font-size: 0.82rem; padding: 4px 6px; min-width: 0; }
 
 .pill-btn {
   flex: 1 1 auto;
@@ -535,7 +546,7 @@ button:disabled { opacity: 0.42; cursor: default; }
 .study-controls button {
   flex-direction: column;
   gap: 1px;
-  min-height: 42px;
+  min-height: var(--tap-min);
   padding: 4px 2px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -596,12 +607,14 @@ dialog::backdrop { background: rgba(38, 45, 41, 0.36); }
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .icon-close {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
 }
 h2 { margin: 0; font-size: 1.16rem; }
 h3 { margin: 1rem 0 0.25rem; font-size: 0.98rem; }
@@ -628,7 +641,7 @@ p { margin: 0.25rem 0 0.75rem; }
 
 .seg-btn {
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--tap-min);
   padding: 5px 12px;
   font-size: 0.85rem;
   font-weight: 600;
@@ -648,9 +661,10 @@ p { margin: 0.25rem 0 0.75rem; }
   align-items: flex-start;
   text-align: left;
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(44, 42, 38, 0.04);
   gap: 3px;
 }
 .menu-item:hover { border-color: var(--accent); background: var(--bg); }
@@ -675,12 +689,21 @@ p { margin: 0.25rem 0 0.75rem; }
   text-align: left;
   padding: 10px 12px;
   min-height: 54px;
-  border-radius: 11px;
+  border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
+  box-shadow: 0 1px 2px rgba(44, 42, 38, 0.04);
 }
 .export-card:hover { border-color: var(--accent); background: var(--bg); }
+.export-card-primary {
+  background: #e9f0ec;
+  border-color: #96b0a2;
+}
+.export-card-primary:hover {
+  background: #dde8e1;
+  border-color: var(--accent);
+}
 .export-card strong { font-size: 0.88rem; font-weight: 600; }
 .export-card span { font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
 .export-card-wide { grid-column: 1 / -1; }
@@ -800,10 +823,43 @@ p { margin: 0.25rem 0 0.75rem; }
   text-align: center;
   pointer-events: none;
   z-index: 9999;
+  opacity: 1;
+  transition: opacity 220ms ease;
 }
+.app-toast.is-leaving { opacity: 0; }
 .app-toast.anchored { transform: none; }
 .app-toast.is-warn { background: var(--danger); }
 .app-toast:not(:popover-open):not(.is-open) { display: none; }
+
+/* Global runtime error recovery banner (hidden during normal operation) */
+.error-escape {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px) + 10px);
+  transform: translateX(-50%);
+  width: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--danger);
+  background: #fff9f8;
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  box-shadow: 0 10px 28px rgba(44, 24, 20, 0.22);
+  z-index: 9998;
+}
+.error-escape-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.error-escape-actions button {
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+}
 
 /* Help & PWA install controls */
 #offline {
@@ -852,8 +908,8 @@ footer a, summary { color: var(--accent); cursor: pointer; }
   main {
     width: 100%;
     height: 100%;
-    max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(12px, env(safe-area-inset-bottom))) + 19.5rem));
-    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - max(12px, env(safe-area-inset-bottom))) + 21rem));
+    grid-template-columns: minmax(0, 1fr) 19rem;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     column-gap: 18px;
     row-gap: 8px;
@@ -1002,5 +1058,14 @@ footer a, summary { color: var(--accent); cursor: pointer; }
     align-content: flex-start;
     overflow-x: hidden;
     overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
