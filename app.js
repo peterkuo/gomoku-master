@@ -142,6 +142,7 @@
   let aiThinking = false;
   let aiTimer = null;
   let evalOn = false;
+  let evalLoading = false;
   let evalResults = [];
   let evalStrength = prefs.evalStrength;
   let showForbidden = prefs.showForbidden;
@@ -205,9 +206,17 @@
     el('pvpConsentText').textContent = '';
   }
 
-  function showConsentBanner(nextAssist) {
-    pendingConsent = { type: 'assist', assist: nextAssist };
-    el('pvpConsentText').textContent = tr('assistReqPrompt').replace('{mode}', assistLabel(nextAssist));
+  function showConsentBanner(req) {
+    if (typeof req === 'string') {
+      pendingConsent = { type: 'assist', assist: req };
+    } else {
+      pendingConsent = req;
+    }
+    if (pendingConsent.type === 'undo') {
+      el('pvpConsentText').textContent = tr('undoReqPrompt');
+    } else {
+      el('pvpConsentText').textContent = tr('assistReqPrompt').replace('{mode}', assistLabel(pendingConsent.assist));
+    }
     el('pvpConsentBanner').hidden = false;
   }
 
@@ -451,8 +460,7 @@
         if (lastMove && lastMove.r === r && lastMove.c === c) {
           stoneGroup.appendChild(svgEl('circle', {
             cx: x, cy: y, r: 3.4,
-            fill: cell === E.BLACK ? '#f2c14e' : '#c64638',
-            'data-share-omit': '1'
+            fill: cell === E.BLACK ? '#f2c14e' : '#c64638'
           }));
         }
       }
@@ -622,6 +630,9 @@
     const canResumeAi = mode === 'ai' && state.status === 'playing' && !aiThinking && state.turn !== humanColor;
     el('resumeAiBtn').hidden = !canResumeAi;
     el('backToStudyBtn').hidden = !(mode === 'ai' && studyReturnBackup);
+    const showWinShare = (state.status === 'win' && mode !== 'setup') ||
+      (mode === 'study' && studyGuess && studyStates.length > 1 && studyPly === studyStates.length - 1);
+    if (el('winShareBtn')) el('winShareBtn').hidden = !showWinShare;
 
     const dot = el('turnDot');
     const st = el('statusText');
@@ -645,13 +656,27 @@
     }
 
     const totalPlies = state.history.length + state.redoStack.length;
-    el('statusMeta').textContent = state.redoStack.length > 0
-      ? (state.history.length + ' / ' + totalPlies)
-      : (tr('movesCount') + ' ' + state.history.length);
+    const metaEl = el('statusMeta');
+    if (evalLoading && evalOn && evalAllowed) {
+      const info = typeof AI.getEngineInfo === 'function' ? AI.getEngineInfo() : null;
+      metaEl.textContent = (info && !info.ready) ? tr('evalLoadingWasm') : tr('evalLoading');
+      metaEl.classList.add('is-loading');
+    } else {
+      metaEl.classList.remove('is-loading');
+      metaEl.textContent = state.redoStack.length > 0
+        ? (state.history.length + ' / ' + totalPlies)
+        : (tr('movesCount') + ' ' + state.history.length);
+    }
 
     el('undoBtn').disabled = aiThinking || state.history.length === 0 || (mode === 'online' && pvpRole === 'spectator');
     el('redoBtn').disabled = aiThinking || state.redoStack.length === 0 || mode === 'online';
     el('evalBtn').setAttribute('aria-pressed', (evalOn && evalAllowed) ? 'true' : 'false');
+    el('evalBtn').classList.toggle('is-loading', Boolean(evalLoading && evalOn && evalAllowed));
+    el('evalBtn').setAttribute('aria-busy', (evalLoading && evalOn && evalAllowed) ? 'true' : 'false');
+    if (el('studyEvalBtn')) {
+      el('studyEvalBtn').classList.toggle('is-loading', Boolean(evalLoading && evalOn && evalAllowed));
+      el('studyEvalBtn').setAttribute('aria-busy', (evalLoading && evalOn && evalAllowed) ? 'true' : 'false');
+    }
   }
 
   function evalBudgetMs() {
@@ -667,6 +692,7 @@
 
   function cancelEval() {
     evalSeq++;
+    evalLoading = false;
     if (evalAbort) { evalAbort.abort(); evalAbort = null; }
   }
 
@@ -684,6 +710,7 @@
     const snapshot = E.cloneState(state);
     const ac = typeof AbortController !== 'undefined' ? new AbortController() : { signal: { aborted: false }, abort() { this.signal.aborted = true; } };
     evalAbort = ac;
+    evalLoading = true;
     AI.evaluateMovesAsync(snapshot, 6, {
       timeMs: evalBudgetMs(),
       profile: evalStrength,
@@ -691,10 +718,20 @@
       signal: ac.signal
     }).then(res => {
       if (seq !== evalSeq || ac.signal.aborted || !evalOn || aiThinking || !canUseEval()) return;
-      if (E.positionKey(state) !== snapKey) return;
+      evalLoading = false;
+      if (E.positionKey(state) !== snapKey) {
+        updateStatus();
+        return;
+      }
       evalResults = Array.isArray(res) ? res : [];
+      updateStatus();
       renderBoard();
-    }).catch(() => {});
+    }).catch(() => {
+      if (seq !== evalSeq || ac.signal.aborted) return;
+      evalLoading = false;
+      updateStatus();
+      showToast(tr('evalFailed'), { warn: true });
+    });
   }
 
   function renderAll() {
@@ -832,11 +869,8 @@
     if (aiThinking || state.history.length === 0) return;
     if (mode === 'online') {
       if (!pvpSession || !pvpConnected || pvpRole === 'spectator') return;
-      E.undoMove(state);
-      const pkt = { type: 'undo', ply: state.history.length };
-      pvpSession.send(pkt);
-      if (pvpRole === 'host') pvpSession.sendToSpectators(pkt);
-      renderAll();
+      pvpSession.send({ type: 'undo_req', ply: state.history.length });
+      showToast(tr('undoReqSent'), { anchor: el('undoBtn') });
       return;
     }
     if (mode === 'ai') {
@@ -867,6 +901,10 @@
   el('resumeAiBtn').onclick = () => {
     triggerAI();
   };
+
+  if (el('winShareBtn')) {
+    el('winShareBtn').onclick = () => openShareDialog();
+  }
 
   el('evalBtn').onclick = () => {
     if (!canUseEval()) {
@@ -959,10 +997,12 @@
     modesDialog.close();
     openIoDialog();
   };
-  el('notationModeBtn').onclick = () => {
-    modesDialog.close();
-    openShareDialog();
-  };
+  if (el('notationModeBtn')) {
+    el('notationModeBtn').onclick = () => {
+      modesDialog.close();
+      openShareDialog();
+    };
+  }
 
   // --- Study Mode (名局打譜) ---
   const studyDialog = el('studyDialog');
@@ -1238,13 +1278,17 @@
     ioDialog.showModal();
   }
 
-  el('ioCopyMovesBtn').onclick = () => {
-    copyText(buildNotationText(), tr('copiedNotation'), el('ioCopyMovesBtn'));
-  };
+  if (el('ioCopyMovesBtn')) {
+    el('ioCopyMovesBtn').onclick = () => {
+      copyText(buildNotationText(), tr('copiedNotation'), el('ioCopyMovesBtn'));
+    };
+  }
 
-  el('ioCopyUrlBtn').onclick = () => {
-    copyText(buildPositionUrl(), tr('copiedLink'), el('ioCopyUrlBtn'));
-  };
+  if (el('ioCopyUrlBtn')) {
+    el('ioCopyUrlBtn').onclick = () => {
+      copyText(buildPositionUrl(), tr('copiedLink'), el('ioCopyUrlBtn'));
+    };
+  }
 
   el('ioDownloadTxtBtn').onclick = () => {
     const txt = buildNotationText() + '\n';
@@ -1639,6 +1683,20 @@
           if (state.history.length > 0) E.undoMove(state);
           if (pvpRole === 'host') pvpSession.sendToSpectators(msg);
           renderAll();
+        } else if (msg.type === 'undo_req') {
+          if (pvpRole !== 'spectator' && state.history.length > 0) {
+            showConsentBanner({ type: 'undo', ply: msg.ply });
+          }
+        } else if (msg.type === 'undo_res') {
+          if (msg.accept) {
+            if (state.history.length > 0) E.undoMove(state);
+            hideConsentBanner();
+            if (pvpRole === 'host') pvpSession.sendToSpectators({ type: 'undo', ply: state.history.length });
+            renderAll();
+            showToast(tr('undoAccepted'));
+          } else {
+            showToast(tr('undoDeclined'), { warn: true });
+          }
         } else if (msg.type === 'newgame') {
           state = E.createState(msg.rule === E.RULES.RENJU ? E.RULES.RENJU : E.RULES.FREE);
           if (pvpRole === 'host') pvpSession.sendToSpectators(msg);
@@ -1721,8 +1779,17 @@
       hideConsentBanner();
       return;
     }
-    const next = P2P.normalizeAssistMode(pendingConsent.assist);
+    const req = pendingConsent;
     hideConsentBanner();
+    if (req.type === 'undo') {
+      if (state.history.length > 0) E.undoMove(state);
+      pvpSession.send({ type: 'undo_res', accept: true, ply: state.history.length });
+      if (pvpRole === 'host') pvpSession.sendToSpectators({ type: 'undo', ply: state.history.length });
+      renderAll();
+      showToast(tr('undoAccepted'));
+      return;
+    }
+    const next = P2P.normalizeAssistMode(req.assist);
     pvpAssistMode = next;
     el('pvpMidAssistSelect').value = pvpAssistMode;
     if (!canUseEval()) evalOn = false;
@@ -1735,7 +1802,11 @@
 
   el('pvpDeclineBtn').onclick = () => {
     if (pendingConsent && pvpSession && pvpConnected) {
-      pvpSession.send({ type: 'assist_res', accept: false, assist: pendingConsent.assist });
+      if (pendingConsent.type === 'undo') {
+        pvpSession.send({ type: 'undo_res', accept: false });
+      } else {
+        pvpSession.send({ type: 'assist_res', accept: false, assist: pendingConsent.assist });
+      }
     }
     hideConsentBanner();
   };
@@ -1776,7 +1847,9 @@
     el('pvpCodeInput').placeholder = t.pvpEnterCode;
     el('ioImportInput').placeholder = t.ioImportPlaceholder;
     if (pendingConsent) {
-      el('pvpConsentText').textContent = t.assistReqPrompt.replace('{mode}', assistLabel(pendingConsent.assist));
+      el('pvpConsentText').textContent = pendingConsent.type === 'undo'
+        ? t.undoReqPrompt
+        : t.assistReqPrompt.replace('{mode}', assistLabel(pendingConsent.assist));
     }
     for (const node of document.querySelectorAll('[data-text]')) {
       const val = t[node.dataset.text];
@@ -1819,6 +1892,39 @@
       ev.preventDefault();
       if (helpDialog.open) helpDialog.close();
       else if (!document.querySelector('dialog[open]')) helpDialog.showModal();
+      return;
+    }
+    if (document.querySelector('dialog[open]')) return;
+    if (mode === 'study' && studyStates.length > 0) {
+      if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        stopStudyAuto();
+        el('studyStatus').textContent = '';
+        setStudyPly(studyPly - 1);
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        stopStudyAuto();
+        el('studyStatus').textContent = '';
+        setStudyPly(studyPly + 1);
+      } else if (ev.key === 'Home') {
+        ev.preventDefault();
+        stopStudyAuto();
+        el('studyStatus').textContent = '';
+        setStudyPly(0);
+      } else if (ev.key === 'End') {
+        ev.preventDefault();
+        stopStudyAuto();
+        el('studyStatus').textContent = '';
+        setStudyPly(studyStates.length - 1);
+      }
+    } else if ((mode === 'ai' || mode === 'local') && !aiThinking) {
+      if (ev.key === 'ArrowLeft' && state.history.length > 0) {
+        ev.preventDefault();
+        jumpToPly(state.history.length - 1);
+      } else if (ev.key === 'ArrowRight' && state.redoStack.length > 0) {
+        ev.preventDefault();
+        jumpToPly(state.history.length + 1);
+      }
     }
   });
 

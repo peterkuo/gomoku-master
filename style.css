@@ -150,11 +150,10 @@ select {
   font-size: 0.86rem;
   padding-inline: 8px;
   min-width: 0;
-  max-width: 8.8rem;
+  max-width: 11rem;
 }
 
-#language { max-width: 7.6rem; }
-#levelSelect { max-width: 7.6rem; }
+#levelSelect { max-width: 11.2rem; }
 
 #quickShareBtn, #help {
   min-width: var(--tap-min);
@@ -185,6 +184,7 @@ button:disabled { opacity: 0.42; cursor: default; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
   min-height: 1.5rem;
   padding: 0 4px;
@@ -222,6 +222,7 @@ button:disabled { opacity: 0.42; cursor: default; }
 .status-right {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   flex-shrink: 0;
 }
@@ -230,12 +231,16 @@ button:disabled { opacity: 0.42; cursor: default; }
   font-size: 0.82rem;
   white-space: nowrap;
 }
+#statusMeta.is-loading {
+  color: var(--accent);
+  font-weight: 600;
+}
 
 .mini-pill {
-  min-width: 0;
-  min-height: 24px;
-  padding: 2px 9px;
-  font-size: 0.75rem;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  font-size: 0.78rem;
   font-weight: 600;
   border-radius: 999px;
   background: var(--accent);
@@ -255,11 +260,11 @@ button:disabled { opacity: 0.42; cursor: default; }
 }
 
 .mini-sel {
-  min-width: 0;
-  min-height: 24px;
-  max-width: 7.2rem;
-  padding: 1px 6px;
-  font-size: 0.74rem;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  max-width: 8.5rem;
+  padding: 4px 10px;
+  font-size: 0.78rem;
   font-weight: 600;
   border-radius: 999px;
   background: var(--surface);
@@ -339,10 +344,10 @@ button:disabled { opacity: 0.42; cursor: default; }
 .move-chip {
   flex: 0 0 auto;
   min-width: 0;
-  min-height: 26px;
-  padding: 2px 8px;
-  border-radius: 7px;
-  font-size: 0.77rem;
+  min-height: 34px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 0.78rem;
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -458,27 +463,27 @@ button:disabled { opacity: 0.42; cursor: default; }
   max-width: 100%;
 }
 
-.eval-mini-sel {
-  display: none;
-  min-width: 0;
-  width: 100%;
-  min-height: 34px;
-  padding: 2px 6px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--ink);
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-align: center;
+@keyframes evalPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+#evalBtn.is-loading,
+#studyEvalBtn.is-loading {
+  animation: evalPulse 1.1s ease-in-out infinite;
 }
 
-@media (max-width: 719px), (orientation: portrait) {
-  .action-bar.eval-open .eval-mini-sel:not([hidden]) {
-    display: block;
-    order: 10;
-    grid-column: 1 / -1;
-  }
+.help-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.help-settings h3 { margin: 0 0 2px; }
+.help-settings select {
+  min-width: 9.5rem;
+  max-width: 13rem;
 }
 
 .primary-btn {
@@ -558,7 +563,7 @@ button:disabled { opacity: 0.42; cursor: default; }
   border-color: var(--accent);
 }
 .study-pills { display: flex; flex-wrap: wrap; gap: 5px; }
-.study-pills .pill-btn { flex: 0 1 auto; min-height: 30px; font-size: 0.76rem; }
+.study-pills .pill-btn { flex: 0 1 auto; min-height: var(--tap-min); font-size: 0.78rem; }
 .inline-status { margin: 0; font-size: 0.8rem; color: var(--accent); min-height: 1em; }
 .inline-status:empty { display: none; }
 
@@ -940,14 +945,9 @@ footer a, summary { color: var(--accent); cursor: pointer; }
     margin-inline-start: 0;
   }
   #levelSelect {
-    flex: 1.3 1 0;
-    min-width: 0;
-    max-width: none;
-  }
-  #language {
     flex: 1 1 0;
     min-width: 0;
-    max-width: 114px;
+    max-width: none;
   }
   .status-area {
     grid-column: 2;
@@ -1006,7 +1006,7 @@ footer a, summary { color: var(--accent); cursor: pointer; }
 
   .eval-slot {
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: 1fr;
     gap: 0;
     align-items: stretch;
     border-radius: 12px;
@@ -1019,17 +1019,6 @@ footer a, summary { color: var(--accent); cursor: pointer; }
     gap: 6px;
     border: 0;
     border-radius: 0;
-    white-space: nowrap;
-  }
-  .action-bar .eval-slot .eval-mini-sel:not([hidden]) {
-    display: block;
-    min-height: 44px;
-    max-width: none;
-    border: 0;
-    border-inline-start: 1px solid var(--line);
-    border-radius: 0;
-    font-size: 0.84rem;
-    padding: 2px 6px;
     white-space: nowrap;
   }
   .end-slot {

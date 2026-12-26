@@ -1,11 +1,16 @@
 # Gomoku Master（五子棋大師）專案交接現況
 
-> 最後更新：2026-12-25｜現行版本：`v002`｜授權：`GPL-3.0-or-later`
+> 最後更新：2026-12-26｜現行版本：`v003`｜授權：`GPL-3.0-or-later`
 > 正式站：https://peterkuo.github.io/gomoku-master/
 > 閱讀順序：`AGENTS.md` → `docs/HANDOFF.md` → `docs/KNOWLEDGE.md` → `../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md`
 
 ## 目前狀態
 
+- **已完成（v003 — 依 `docs/REVIEW.md` 完成 Top 3 與關鍵體驗修繕）**：
+  - **NNUE 評估載入／計算回饋與消除手機版面跳動**：於 `app.js` 補齊 `evalLoading` 狀態，首次喚醒 38MB Rapfi WASM 或深算時立即於 `#statusMeta` 顯示「載入 NNUE 引擎中…／NNUE 計算中…」並於 `#evalBtn`/`#studyEvalBtn` 加上脈衝回饋與 `aria-busy`；將 `#evalStrengthSelect` 與 `#language` 收斂至 `#helpDialog` 頂部設定區，徹底消除手機開啟 `◎ 評估` 時撐高底欄擠縮棋盤的跳動，並讓手機頂欄更透氣。
+  - **消除選單重複入口與彰顯 NNUE 賣點**：自 `#modesDialog` 移除重複的 `#notationModeBtn`（瘦身為 5 項），自 `#ioDialog` 移除與 `#shareDialog` 重複的複製按鈕；全 18 語系 `level6` 明確標註 `· NNUE` 並補齊 9 個新 UI/協定字串（共 18 語系完整無漏譯）。
+  - **觸控熱區 ≥44px、線上悔棋同意協定、鍵盤打譜與分享細節**：將狀態列 `.mini-pill`/`.mini-sel` 與打譜 `.study-pills .pill-btn` 放大至 `44px` 觸控熱區且支援換行；線上雙人悔棋改走現有 `#pvpConsentBanner` 雙方同意協定（`undo_req` / `undo_res`）；新增打譜與復盤 `ArrowLeft` / `ArrowRight` / `Home` / `End` 鍵盤快捷鍵；修正 `renderBoardPngFile()` 保留最後一手標記點；對局獲勝或猜棋通關時於狀態列旁浮現 `#winShareBtn` 順手分享。
+  - **驗收狀態（v003）**：重建 `offline.html` 後通過 `node --test tools/verify.mjs tests/gomoku-master.test.mjs`（**25/25 PASS**）、`stability-lint.mjs gomoku-master`（**0 error, 0 warn**）與 `stability-smoke.mjs gomoku-master`（**5/5 gates PASS**）。
 - **已完成（v002 — R2 規範升級、R053 分享、UI 打磨與 CI）**：
   - 升級 `docs/KNOWLEDGE.md` 為最新四層結構（≤ 150 行），同步更新 `AGENTS.md` 必讀提醒與 `收尾` SOP。
   - **防禦性前端**：導入版本化 `gomoku-master.prefs`（`schemaVersion: 1`，自動遷移舊獨立鍵；損毀 JSON 直接安全降級預設值，不落入陳舊舊鍵），`level` 嚴格檢查整數 `1..6`，`showForbidden` 一併持久化；新增全域 `window.onerror` / `unhandledrejection` 逃生出口（`#errorEscapeBanner`，提供重新載入 `location.replace(location.href)` 與重設設定，通過 `offline.html` 與 `history.mjs` 靜態隔離驗證）。
@@ -37,7 +42,7 @@ node tools/preview.mjs --lan <LAN_IP>
 ## 已知限制與維護提醒
 
 - **同步提醒**：本輪 R2 升級直接修改 `app.js`、`style.css`、`index.html`、`locales.js`。日後若執行 `node tools/sync-ui.mjs` 從 `../gomoku` 單向同步，會覆寫上述檔案；請先將 R2 升級合流至上游 `../gomoku`，或同步後手動保留本輪改動。
-- **線上雙人悔棋協定**：目前雙人模式悔棋仍為單方送出，待上游 `../gomoku` 統一升級為「雙方同意方可悔棋」P2P 協定後再單向同步。
+- **線上雙人悔棋協定**：已於 `v003` 完成雙方同意協定（`undo_req` / `undo_res` + `#pvpConsentBanner`），日後若需與上游 `../gomoku` 單向同步請先合流。
 - **體積與授權**：內含 Mix9svq NNUE 權重，`offline.html` 約 37.5 MB（低於 GitHub 50 MB 警告線）；因內建 Rapfi（GPL-3.0），全站採 **GPL-3.0-or-later** 授權。
 
 ## 下一步
