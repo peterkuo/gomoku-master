@@ -1,11 +1,16 @@
 # Gomoku Master（五子棋大師）專案交接現況
 
-> 最後更新：2026-12-26｜現行版本：`v003`｜授權：`GPL-3.0-or-later`
+> 最後更新：2026-12-27｜現行版本：`v004`｜授權：`GPL-3.0-or-later`
 > 正式站：https://peterkuo.github.io/gomoku-master/
 > 閱讀順序：`AGENTS.md` → `docs/HANDOFF.md` → `docs/KNOWLEDGE.md` → `../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md`
 
 ## 目前狀態
 
+- **已完成（v004 — Wave 2 對齊 `TWO-PLAYER-GAME-SPEC.md` v2＋`R163` 護眼配色，原地保留 Rapfi NNUE 引擎與 `lite-ai.js`）**：
+  - **手機 `390×844` 5 層 Flex 直列與 `R110` 導流連結**：直向 `main` 改採 5 層 Flex（`.topbar` 單行 `≤ 52px`、窄螢幕隱藏版本號與模式徽章、`.board-stage` 移至 `#moveLog` 上方且 `flex: 0 0 auto`、`#moveLog` 獨佔彈性區、`#playBar button` 硬鎖 `46–56px`），橫向維持左欄滿版棋盤＋右欄 `19rem` Grid；`footer`（`<!-- web:install -->` 外）補回 `https://peterkuo.github.io/webApps/` 連結清除 `R110` warn。
+  - **`R163` 護眼背景與功能區配色**：於「？」偏好設定新增 6 組校準色票與自訂 `<input type="color">`（WCAG 亮度推導 `--surface`/`--btn`/`--line`/`--ink`/`--danger` 及語意徽章），持久化於 `gomoku-master.prefs`，深色微降棋盤亮度濾鏡並附 18 語系 `evalBasisNote`。
+  - **`v2` 體驗升級（保留 `ai.js`/`lite-ai.js`/`vendor/` 零更動）**：新增 `#evalBar` 勝率條（桌機左緣 `12px` / 手機上緣 `4px`）、`#reviewStrip` 賽後手動掃描 3 大失誤覆盤（序列呼叫 Rapfi `evaluateMovesAsync`、繪製迷你勝率曲線與寫入本機 `gomoku-master.mistakes` 錯題本）、猜招防洩題＋`±3%` 好手同認＋錯題記錄、分享挑戰題 `challenge=1`（開啟即進猜招不破梗）與線上離房 3 秒二次確認（`R099`）。
+  - **18 語系與離線單檔**：補齊 20 個 v2＋R163＋`otherApps` 語系鍵，重建 `offline.html`（v004）；驗收 `verify.mjs`＋`gomoku-master.test.mjs` **25/25 PASS**、`stability-lint` **0 error, 0 warn**、`stability-smoke` **8/8 gates PASS**。
 - **已完成（v003 — 依 `docs/REVIEW.md` 完成 Top 3 與關鍵體驗修繕）**：
   - **NNUE 評估載入／計算回饋與消除手機版面跳動**：於 `app.js` 補齊 `evalLoading` 狀態，首次喚醒 38MB Rapfi WASM 或深算時立即於 `#statusMeta` 顯示「載入 NNUE 引擎中…／NNUE 計算中…」並於 `#evalBtn`/`#studyEvalBtn` 加上脈衝回饋與 `aria-busy`；將 `#evalStrengthSelect` 與 `#language` 收斂至 `#helpDialog` 頂部設定區，徹底消除手機開啟 `◎ 評估` 時撐高底欄擠縮棋盤的跳動，並讓手機頂欄更透氣。
   - **消除選單重複入口與彰顯 NNUE 賣點**：自 `#modesDialog` 移除重複的 `#notationModeBtn`（瘦身為 5 項），自 `#ioDialog` 移除與 `#shareDialog` 重複的複製按鈕；全 18 語系 `level6` 明確標註 `· NNUE` 並補齊 9 個新 UI/協定字串（共 18 語系完整無漏譯）。

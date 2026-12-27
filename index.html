@@ -78,13 +78,28 @@
       </div>
     </div>
 
-    <div id="moveLog" class="move-log" aria-label="Move history"></div>
-
     <section class="board-stage" aria-label="Gomoku Board">
       <div id="boardWrap" class="board-wrap">
+        <div id="evalBar" class="eval-bar" hidden aria-hidden="true">
+          <div id="evalBarFill" class="eval-bar-fill"></div>
+        </div>
         <svg id="boardSvg" viewBox="0 0 480 480" role="application" aria-label="15 by 15 Gomoku board"></svg>
       </div>
     </section>
+
+    <div id="reviewStrip" class="review-strip" hidden>
+      <div class="review-strip-head">
+        <button id="reviewMistakesBtn" type="button" class="mini-pill" data-text="reviewMistakesBtn">Review top 3 mistakes</button>
+        <span id="reviewProgressText" class="review-progress-text" hidden></span>
+        <button id="reviewCloseBtn" type="button" class="mini-pill" hidden data-text="close">Close</button>
+      </div>
+      <div id="reviewResults" class="review-results" hidden>
+        <svg id="reviewChart" class="review-chart" viewBox="0 0 280 44" aria-hidden="true"></svg>
+        <div id="reviewList" class="review-list"></div>
+      </div>
+    </div>
+
+    <div id="moveLog" class="move-log" aria-label="Move history"></div>
 
     <nav id="playBar" class="action-bar" aria-label="Game controls">
       <div class="move-slot">
@@ -199,6 +214,23 @@
           <option value="ultra" data-text="evalUltra">Maximum</option>
         </select>
       </div>
+      <div class="pref-row-stack">
+        <span data-text="bgThemeLabel">Page background</span>
+        <div class="bg-theme-controls">
+          <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+          </div>
+          <label class="bg-custom-label">
+            <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom background">
+          </label>
+        </div>
+      </div>
+      <p class="muted eval-basis-note" data-text="evalBasisNote"></p>
     </div>
     <h3 data-text="rulesTitle">Rules</h3>
     <p data-text="rulesFreeDesc"></p>
@@ -227,6 +259,9 @@
     <footer>
       <p data-text="author"></p>
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · GNU GPL-3.0-or-later (Rapfi NNUE WASM)</a>
+      <p class="other-apps">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View more apps by TaiOne ↗</a>
+      </p>
     </footer>
   </dialog>
 
@@ -346,6 +381,10 @@
         <strong data-text="copyPositionUrl">Copy position link</strong>
         <span data-text="copyPositionUrlDesc">Opens at this exact move</span>
       </button>
+      <label id="shareChallengeRow" class="share-opt-row export-card-wide" hidden>
+        <input id="shareChallengeCheck" type="checkbox">
+        <span data-text="shareChallengeLabel">Share challenge (hide solution)</span>
+      </label>
       <button id="copyNotationBtn" type="button" class="export-card export-card-wide">
         <strong data-text="copyNotation">Copy game notation</strong>
         <span data-text="copyNotationDesc">Full move list with coordinates (e.g. 1. H8 2. I9)</span>

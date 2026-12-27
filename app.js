@@ -8,7 +8,102 @@
   const RULE_KEY = 'gomoku-master.rule';
   const EVAL_STRENGTH_KEY = 'gomoku-master.evalStrength';
   const PREFS_KEY = 'gomoku-master.prefs';
+  const MISTAKES_KEY = 'gomoku-master.mistakes';
   const PREFS_SCHEMA = 1;
+
+  // R163: Eye-care background + functional chrome palettes (preset + custom luminance-adaptive hex)
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', btn: '#e7e2d5', active: '#dcd5c4', ink: '#2c2a26', muted: '#5c564c', line: '#d6cfc0', accent: '#38574a', accentInk: '#ffffff', danger: '#a53d33', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', btn: '#d5cebe', active: '#c8c0ae', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentInk: '#ffffff', danger: '#a82622', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', btn: '#c8d6c9', active: '#bacab9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentInk: '#ffffff', danger: '#a42622', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', btn: '#c8d2dc', active: '#b9c5d1', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentInk: '#ffffff', danger: '#a42622', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', btn: '#3a332b', active: '#473e34', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentInk: '#141c17', danger: '#ff8c82', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', btn: '#2a312e', active: '#353e3a', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentInk: '#111814', danger: '#ff8c82', dark: true }
+  };
+
+  function hexToRgb(hex) {
+    const clean = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!clean) return null;
+    const n = parseInt(clean[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + clamp(r) + clamp(g) + clamp(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const sh = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb),
+      surface: sh(dark ? 14 : 11),
+      btn: sh(dark ? 26 : -14),
+      active: sh(dark ? 38 : -26),
+      line: sh(dark ? 44 : -32),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentInk: dark ? '#101814' : '#ffffff',
+      danger: dark ? '#ff8c82' : '#a82622',
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--btn', p.btn);
+    root.setProperty('--btn-active', p.active);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-ink', p.accentInk);
+    root.setProperty('--danger', p.danger);
+    root.setProperty('--danger-bg', p.dark ? '#4c2623' : '#f5dedc');
+    root.setProperty('--dialog-bg', p.surface);
+    root.setProperty('--badge-renju-bg', p.dark ? '#42331f' : '#f5e6cc');
+    root.setProperty('--badge-renju-fg', p.dark ? '#f3d099' : '#7c4a0a');
+    root.setProperty('--badge-pvp-bg', p.dark ? '#213146' : '#e4ebf5');
+    root.setProperty('--badge-pvp-fg', p.dark ? '#a7cdf5' : '#244a75');
+    root.setProperty('--warn-bg', p.dark ? '#3d301d' : '#f5e6cc');
+    root.setProperty('--warn-border', p.dark ? '#695232' : '#d4b078');
+    root.setProperty('--warn-fg', p.dark ? '#f2cf95' : '#5c3708');
+    root.setProperty('--primary-soft-bg', p.dark ? '#23382c' : '#e9f0ec');
+    root.setProperty('--primary-soft-border', p.dark ? '#4f7a62' : '#96b0a2');
+    root.setProperty('--error-bg', p.dark ? '#33201e' : '#fff9f8');
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', sw.dataset.bgTheme === themeKey ? 'true' : 'false');
+    }
+    if (el('bgColorPicker')) {
+      el('bgColorPicker').value = themeKey === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+
+  function loadMistakes() {
+    try {
+      const raw = safeStorageGet(MISTAKES_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && Array.isArray(x.moves)).slice(0, 50) : [];
+    } catch { return []; }
+  }
+  function saveMistakeEntry(entry) {
+    try {
+      const list = loadMistakes();
+      const key = `${entry.rule}|${entry.moves[0] || ''}|${(entry.setup || []).join('')}`;
+      const filtered = list.filter(x => `${x.rule}|${x.moves[0] || ''}|${(x.setup || []).join('')}` !== key);
+      filtered.unshift({ ...entry, ts: Date.now() });
+      safeStorageSet(MISTAKES_KEY, JSON.stringify(filtered.slice(0, 50)));
+    } catch {}
+  }
 
   // Safe storage helpers (strictly use getItem/setItem/removeItem for archive isolation).
   function safeStorageGet(key) {
@@ -28,7 +123,9 @@
       level: 4,
       rule: E.RULES.FREE,
       evalStrength: 'deep',
-      showForbidden: true
+      showForbidden: true,
+      bgTheme: 'warm',
+      bgCustom: '#f4f1e8'
     };
     if (!raw || typeof raw !== 'object') return out;
     if (typeof raw.language === 'string') {
@@ -46,6 +143,12 @@
       out.evalStrength = raw.evalStrength;
     }
     if (typeof raw.showForbidden === 'boolean') out.showForbidden = raw.showForbidden;
+    if (raw.bgTheme === 'custom' || (typeof raw.bgTheme === 'string' && Object.hasOwn(BG_PRESETS, raw.bgTheme))) {
+      out.bgTheme = raw.bgTheme;
+    }
+    if (typeof raw.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(raw.bgCustom)) {
+      out.bgCustom = raw.bgCustom;
+    }
     return out;
   }
 
@@ -155,6 +258,7 @@
   let studyStates = [];
   let studyPly = 0;
   let studyGuess = false;
+  let studyEvalPausedByGuess = false;
   let studyAutoTimer = null;
   let studyCat = 'all';
   let studyReturnBackup = null;
@@ -674,8 +778,163 @@
     el('evalBtn').classList.toggle('is-loading', Boolean(evalLoading && evalOn && evalAllowed));
     el('evalBtn').setAttribute('aria-busy', (evalLoading && evalOn && evalAllowed) ? 'true' : 'false');
     if (el('studyEvalBtn')) {
+      el('studyEvalBtn').disabled = mode === 'study' && studyGuess;
       el('studyEvalBtn').classList.toggle('is-loading', Boolean(evalLoading && evalOn && evalAllowed));
       el('studyEvalBtn').setAttribute('aria-busy', (evalLoading && evalOn && evalAllowed) ? 'true' : 'false');
+    }
+    syncEvalBar();
+    syncReviewStrip();
+  }
+
+  function syncEvalBar() {
+    const bar = el('evalBar');
+    const fill = el('evalBarFill');
+    if (!bar || !fill) return;
+    const show = evalOn && state.status === 'playing' && canUseEval() && !(mode === 'study' && studyGuess) && mode !== 'setup';
+    bar.hidden = !show;
+    if (!show) return;
+    let blackPct = 50;
+    if (evalResults && evalResults.length > 0 && typeof evalResults[0].winPct === 'number') {
+      const sidePct = Math.max(1, Math.min(99, evalResults[0].winPct));
+      blackPct = state.turn === E.BLACK ? sidePct : (100 - sidePct);
+    }
+    const isWide = window.matchMedia && window.matchMedia('(min-width: 720px) and (orientation: landscape)').matches;
+    if (isWide) {
+      fill.style.width = '100%';
+      fill.style.height = `${blackPct}%`;
+    } else {
+      fill.style.height = '100%';
+      fill.style.width = `${blackPct}%`;
+    }
+    const lbl = tr('evalBarLabel').replace('{pct}', String(Math.round(blackPct)));
+    bar.setAttribute('title', lbl);
+    bar.setAttribute('aria-label', lbl);
+  }
+
+  let reviewScanning = false;
+  let reviewAbort = null;
+  function syncReviewStrip() {
+    const strip = el('reviewStrip');
+    const btn = el('reviewMistakesBtn');
+    if (!strip || !btn) return;
+    const eligible = mode === 'ai' && (state.status === 'win' || state.status === 'draw') && state.history.length >= 4;
+    strip.hidden = !eligible;
+    if (!eligible && el('reviewResults')) {
+      el('reviewResults').hidden = true;
+      if (el('reviewCloseBtn')) el('reviewCloseBtn').hidden = true;
+      if (el('reviewProgressText')) el('reviewProgressText').hidden = true;
+    }
+  }
+
+  async function runPostgameReview() {
+    if (reviewScanning) return;
+    if (reviewAbort) reviewAbort.abort();
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : { signal: { aborted: false }, abort() { this.signal.aborted = true; } };
+    reviewAbort = ac;
+    reviewScanning = true;
+    const prog = el('reviewProgressText');
+    const resBox = el('reviewResults');
+    const closeBtn = el('reviewCloseBtn');
+    const listEl = el('reviewList');
+    const chartEl = el('reviewChart');
+    const scanBtn = el('reviewMistakesBtn');
+    if (scanBtn) scanBtn.disabled = true;
+    const baseState = E.cloneState(state);
+    while (baseState.history.length > 0) E.undoMove(baseState);
+    const total = state.history.length;
+    if (prog) { prog.hidden = false; prog.textContent = tr('reviewScanning').replace('{i}', '0').replace('{n}', String(total)); }
+    if (resBox) resBox.hidden = true;
+
+    try {
+      const cur = E.cloneState(baseState);
+      const winCurve = [];
+      const drops = [];
+      for (let i = 0; i < total; i++) {
+        if (ac.signal.aborted) return;
+        const m = state.history[i];
+        const snapBefore = E.cloneState(cur);
+        const beforeRes = await AI.evaluateMovesAsync(snapBefore, 1, { profile: 'fast', timeMs: 140, opponentLevel: 6, signal: ac.signal });
+        if (ac.signal.aborted) return;
+        const bestSidePct = beforeRes && beforeRes[0] ? beforeRes[0].winPct : 50;
+        const bestMoveCoord = beforeRes && beforeRes[0] ? E.coordLabel(beforeRes[0].r, beforeRes[0].c) : E.coordLabel(m.r, m.c);
+        const beforeBlackPct = snapBefore.turn === E.BLACK ? bestSidePct : (100 - bestSidePct);
+        if (i === 0) winCurve.push(beforeBlackPct);
+
+        const moveCoord = E.coordLabel(m.r, m.c);
+        const turnColor = cur.turn;
+        const boardSnap = Array.from(cur.board);
+        E.applyMove(cur, m.r, m.c);
+        let afterBlackPct = 50;
+        if (cur.status === 'win') afterBlackPct = cur.winner === E.BLACK ? 99 : 1;
+        else if (cur.status === 'draw') afterBlackPct = 50;
+        else {
+          const afterRes = await AI.evaluateMovesAsync(E.cloneState(cur), 1, { profile: 'fast', timeMs: 140, opponentLevel: 6, signal: ac.signal });
+          if (ac.signal.aborted) return;
+          const afterOppPct = afterRes && afterRes[0] ? afterRes[0].winPct : 50;
+          afterBlackPct = cur.turn === E.BLACK ? afterOppPct : (100 - afterOppPct);
+        }
+        winCurve.push(afterBlackPct);
+        if (turnColor === humanColor) {
+          const drop = turnColor === E.BLACK ? (beforeBlackPct - afterBlackPct) : (afterBlackPct - beforeBlackPct);
+          if (drop >= 8) {
+            drops.push({ ply: i, moveCoord, drop: Math.round(drop), setup: boardSnap, turn: turnColor, rule: cur.rule, bestMoveCoord });
+          }
+        }
+        if (prog) prog.textContent = tr('reviewScanning').replace('{i}', String(i + 1)).replace('{n}', String(total));
+      }
+
+      drops.sort((a, b) => b.drop - a.drop);
+      const top3 = drops.slice(0, 3);
+      for (const d of top3) {
+        saveMistakeEntry({
+          id: `m-${d.ply}-${d.bestMoveCoord}`,
+          cat: 'mistakes',
+          title: { en: `#${d.ply + 1} ${d.moveCoord} (−${d.drop}%)`, 'zh-TW': `第 ${d.ply + 1} 步 ${d.moveCoord}（−${d.drop}%）` },
+          note: { en: `Best: ${d.bestMoveCoord}`, 'zh-TW': `建議著點：${d.bestMoveCoord}` },
+          rule: d.rule,
+          setup: d.setup,
+          turn: d.turn,
+          moves: [d.bestMoveCoord]
+        });
+      }
+
+      if (chartEl && winCurve.length > 1) {
+        while (chartEl.firstChild) chartEl.removeChild(chartEl.firstChild);
+        chartEl.appendChild(svgEl('line', { x1: 0, y1: 22, x2: 280, y2: 22, stroke: 'var(--line)', 'stroke-width': 1, 'stroke-dasharray': '4 3' }));
+        const pts = winCurve.map((pct, idx) => {
+          const x = (idx / Math.max(1, winCurve.length - 1)) * 280;
+          const y = 4 + ((100 - Math.max(0, Math.min(100, pct))) / 100) * 36;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        chartEl.appendChild(svgEl('polyline', { fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, points: pts }));
+      }
+      if (listEl) {
+        while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+        if (top3.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'muted';
+          empty.textContent = tr('reviewNone');
+          listEl.appendChild(empty);
+        } else {
+          for (const d of top3) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'review-mistake-btn';
+            b.textContent = tr('reviewMistakeItem').replace('{ply}', String(d.ply + 1)).replace('{move}', d.moveCoord).replace('{drop}', String(d.drop));
+            b.onclick = () => {
+              evalOn = true;
+              jumpToPly(d.ply);
+            };
+            listEl.appendChild(b);
+          }
+        }
+      }
+      if (resBox) resBox.hidden = false;
+      if (closeBtn) closeBtn.hidden = false;
+      if (prog) prog.hidden = true;
+    } finally {
+      reviewScanning = false;
+      if (scanBtn) scanBtn.disabled = false;
     }
   }
 
@@ -805,9 +1064,49 @@
         stopStudyAuto();
         setStudyPly(studyPly + 1);
         el('studyStatus').textContent = tr('studyGuessRight');
-      } else {
-        el('studyStatus').textContent = tr('studyGuessWrong');
+        return;
       }
+      const curState = studyStates[studyPly];
+      const expectedStudy = studyGame;
+      const expectedPly = studyPly;
+      const boardSnap = Array.from(curState.board);
+      const turnColor = curState.turn;
+      const ruleNow = curState.rule;
+      (async () => {
+        let isGood = false;
+        try {
+          const ePt = E.parseCoord(expected);
+          const sUser = E.cloneState(curState);
+          const sBook = E.cloneState(curState);
+          const okU = E.applyMove(sUser, r, c).ok;
+          const okB = ePt && E.applyMove(sBook, ePt.r, ePt.c).ok;
+          if (okU && okB) {
+            const rUser = sUser.status === 'win' ? [{ winPct: 1 }] : await AI.evaluateMovesAsync(sUser, 1, { profile: 'fast', timeMs: 140, opponentLevel: 6 });
+            const rBook = sBook.status === 'win' ? [{ winPct: 1 }] : await AI.evaluateMovesAsync(sBook, 1, { profile: 'fast', timeMs: 140, opponentLevel: 6 });
+            const userPct = 100 - (rUser && rUser[0] ? rUser[0].winPct : 50);
+            const bookPct = 100 - (rBook && rBook[0] ? rBook[0].winPct : 50);
+            if (userPct >= bookPct - 3) isGood = true;
+          }
+        } catch {}
+        if (mode !== 'study' || !studyGuess || studyGame !== expectedStudy || studyPly !== expectedPly) return;
+        if (isGood) {
+          stopStudyAuto();
+          setStudyPly(studyPly + 1);
+          el('studyStatus').textContent = tr('studyGuessGood').replace('{move}', clicked).replace('{main}', expected);
+        } else {
+          saveMistakeEntry({
+            id: `g-${studyGame.id || 'c'}-${expectedPly}`,
+            cat: 'mistakes',
+            title: { en: `${Classics.getTitle(studyGame, 'en')} · #${expectedPly + 1}`, 'zh-TW': `${Classics.getTitle(studyGame, 'zh-TW')} · 第 ${expectedPly + 1} 步` },
+            note: { en: `Expected: ${expected}`, 'zh-TW': `原譜著點：${expected}` },
+            rule: ruleNow,
+            setup: boardSnap,
+            turn: turnColor,
+            moves: [expected]
+          });
+          el('studyStatus').textContent = tr('studyGuessWrong');
+        }
+      })();
       return;
     }
 
@@ -1105,11 +1404,13 @@
     const lang = currentLang();
     const catsEl = el('studyCats');
     while (catsEl.firstChild) catsEl.removeChild(catsEl.firstChild);
+    const mistakeList = loadMistakes();
     const cats = [
       ['all', tr('studyCatAll')],
       ['opening', tr('studyCatOpening')],
       ['tactic', tr('studyCatTactic')],
-      ['endgame', tr('studyCatEndgame')]
+      ['endgame', tr('studyCatEndgame')],
+      ['mistakes', tr('cat_mistakes') + ' (' + mistakeList.length + ')']
     ];
     for (const [key, label] of cats) {
       const btn = document.createElement('button');
@@ -1125,11 +1426,21 @@
     const listEl = el('studyList');
     while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
 
-    for (const g of Classics.GAMES) {
-      if (studyCat !== 'all' && g.cat !== studyCat) continue;
-      const title = Classics.getTitle(g, lang);
-      const note = Classics.getNote(g, lang);
-      if (q && !title.toLowerCase().includes(q) && !note.toLowerCase().includes(q) && !g.id.includes(q)) continue;
+    const sourceGames = studyCat === 'mistakes' ? mistakeList : Classics.GAMES;
+    if (studyCat === 'mistakes' && mistakeList.length === 0) {
+      const emptyP = document.createElement('p');
+      emptyP.className = 'muted';
+      emptyP.textContent = tr('mistakesEmpty');
+      listEl.appendChild(emptyP);
+    }
+    const getGameTitle = g => (g && g.title && typeof g.title === 'object') ? (g.title[lang] || g.title['zh-TW'] || g.title.en || g.id) : Classics.getTitle(g, lang);
+    const getGameNote = g => (g && g.note && typeof g.note === 'object') ? (g.note[lang] || g.note['zh-TW'] || g.note.en || '') : Classics.getNote(g, lang);
+
+    for (const g of sourceGames) {
+      if (studyCat !== 'all' && studyCat !== 'mistakes' && g.cat !== studyCat) continue;
+      const title = getGameTitle(g);
+      const note = getGameNote(g);
+      if (q && !title.toLowerCase().includes(q) && !note.toLowerCase().includes(q) && !String(g.id || '').includes(q)) continue;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'study-item';
@@ -1171,18 +1482,27 @@
     }, 1100);
   };
   el('studyEvalBtn').onclick = () => {
+    if (mode === 'study' && studyGuess) return;
     evalOn = !evalOn;
     renderAll();
   };
   el('studyGuessBtn').onclick = () => {
     studyGuess = !studyGuess;
-    if (studyGuess) stopStudyAuto();
+    if (studyGuess) {
+      stopStudyAuto();
+      if (evalOn) { studyEvalPausedByGuess = true; evalOn = false; cancelEval(); evalResults = []; }
+    } else if (studyEvalPausedByGuess) {
+      evalOn = true;
+      studyEvalPausedByGuess = false;
+    }
     el('studyStatus').textContent = studyGuess ? tr('studyGuessPrompt') : '';
-    renderStudyBar();
+    renderAll();
   };
   el('studyTakeoverBtn').onclick = () => {
     if (!studyGame || !studyStates.length) return;
     stopStudyAuto();
+    if (studyEvalPausedByGuess) { evalOn = true; studyEvalPausedByGuess = false; }
+    studyGuess = false;
     studyReturnBackup = { game: studyGame, ply: studyPly };
     state = E.cloneState(studyStates[studyPly]);
     mode = 'ai';
@@ -1335,8 +1655,10 @@
   const qrDialog = el('qrDialog');
 
   function buildPositionUrl() {
+    const isChallenge = Boolean(el('shareChallengeCheck') && el('shareChallengeCheck').checked);
+    const chSuffix = isChallenge ? '&challenge=1' : '';
     const isCustom = Boolean(state.baseBoard) || mode === 'setup';
-    if (isCustom) {
+    if (isCustom && !isChallenge) {
       const pos = E.encodeBoard(state.board);
       const turn = state.turn === E.WHITE ? 'w' : 'b';
       if (location.protocol === 'file:') {
@@ -1345,14 +1667,18 @@
       const u = new URL(location.href);
       u.searchParams.delete('room');
       u.searchParams.delete('m');
+      u.searchParams.delete('challenge');
       u.searchParams.set('pos', pos);
       u.searchParams.set('turn', turn);
       u.searchParams.set('rule', state.rule);
       return u.toString();
     }
-    const movesStr = state.history.map(m => E.coordLabel(m.r, m.c)).join(',');
+    const movesArr = (mode === 'study' && studyGame)
+      ? studyGame.moves
+      : state.history.map(m => E.coordLabel(m.r, m.c));
+    const movesStr = movesArr.join(',');
     if (location.protocol === 'file:') {
-      return '?rule=' + state.rule + (movesStr ? '&m=' + movesStr : '');
+      return '?rule=' + state.rule + (movesStr ? '&m=' + movesStr : '') + chSuffix;
     }
     const u = new URL(location.href);
     u.searchParams.delete('room');
@@ -1361,6 +1687,8 @@
     u.searchParams.set('rule', state.rule);
     if (movesStr) u.searchParams.set('m', movesStr);
     else u.searchParams.delete('m');
+    if (isChallenge && movesStr) u.searchParams.set('challenge', '1');
+    else u.searchParams.delete('challenge');
     return u.toString();
   }
 
@@ -1390,6 +1718,9 @@
   }
 
   function openShareDialog() {
+    const hasMoves = (mode === 'study' && studyGame && studyGame.moves.length > 0) || state.history.length > 0;
+    if (el('shareChallengeRow')) el('shareChallengeRow').hidden = !hasMoves;
+    if (!hasMoves && el('shareChallengeCheck')) el('shareChallengeCheck').checked = false;
     const roomBox = el('shareRoomBox');
     if (mode === 'online' && pvpSession) {
       roomBox.hidden = false;
@@ -1816,7 +2147,21 @@
     copyText(buildInviteUrl(pvpSession.roomCode), tr('copiedLink'), el('pvpCopyBtn'));
   };
 
+  let leaveArmed = false;
+  let leaveArmTimer = null;
+  const resetLeaveArm = () => {
+    leaveArmed = false;
+    if (leaveArmTimer) { clearTimeout(leaveArmTimer); leaveArmTimer = null; }
+    el('pvpLeaveBtn').textContent = tr('pvpDisconnect');
+  };
   el('pvpLeaveBtn').onclick = () => {
+    if (pvpConnected && pvpRole !== 'spectator' && !leaveArmed) {
+      leaveArmed = true;
+      el('pvpLeaveBtn').textContent = tr('pvpLeaveConfirm');
+      leaveArmTimer = setTimeout(resetLeaveArm, 3000);
+      return;
+    }
+    resetLeaveArm();
     leavePvp();
     mode = 'ai';
     if (pvpDialog.open) pvpDialog.close();
@@ -1928,14 +2273,48 @@
     }
   });
 
+  // Wire R163 eye-care background swatches & custom picker + review strip
+  applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+  for (const sw of document.querySelectorAll('.bg-swatch')) {
+    sw.onclick = () => {
+      savePrefs({ bgTheme: sw.dataset.bgTheme });
+      applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+    };
+  }
+  if (el('bgColorPicker')) {
+    el('bgColorPicker').oninput = () => {
+      savePrefs({ bgTheme: 'custom', bgCustom: el('bgColorPicker').value });
+      applyBgTheme('custom', prefs.bgCustom);
+    };
+  }
+  if (el('reviewMistakesBtn')) el('reviewMistakesBtn').onclick = () => runPostgameReview();
+  if (el('reviewCloseBtn')) {
+    el('reviewCloseBtn').onclick = () => {
+      if (reviewAbort) reviewAbort.abort();
+      if (el('reviewResults')) el('reviewResults').hidden = true;
+      if (el('reviewCloseBtn')) el('reviewCloseBtn').hidden = true;
+    };
+  }
+  window.addEventListener('resize', () => syncEvalBar());
+
   // --- Load shared URL position or room on startup ---
   const params = new URLSearchParams(location.search);
   const urlRule = params.get('rule');
   const urlPos = params.get('pos');
   const urlTurn = params.get('turn');
   const urlMoves = params.get('m');
+  const urlChallenge = params.get('challenge') === '1';
   const parsedRule = urlRule === E.RULES.RENJU ? E.RULES.RENJU : (urlRule === E.RULES.FREE ? E.RULES.FREE : state.rule);
-  if (urlPos) {
+  if (urlChallenge && urlMoves) {
+    const tokens = urlMoves.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+    const chGame = { id: 'shared-challenge', cat: 'tactic', rule: parsedRule, moves: tokens, title: tr('studyMode'), note: tr('studyGuessPrompt') };
+    translate();
+    loadStudyGame(chGame, 0);
+    studyGuess = true;
+    if (evalOn) { studyEvalPausedByGuess = true; evalOn = false; }
+    el('studyStatus').textContent = tr('studyGuessPrompt');
+    renderAll();
+  } else if (urlPos) {
     const decoded = E.decodeBoard(urlPos);
     if (decoded) {
       const tColor = (urlTurn === 'w' || urlTurn === '2') ? E.WHITE : E.BLACK;
@@ -1960,8 +2339,10 @@
     }
   }
 
-  translate();
-  renderAll();
+  if (!(urlChallenge && urlMoves)) {
+    translate();
+    renderAll();
+  }
 
   const roomParam = P2P.sanitizeRoomCode(params.get('room'));
   if (roomParam.length >= 4 && location.protocol !== 'file:') {
