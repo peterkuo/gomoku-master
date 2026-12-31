@@ -209,7 +209,8 @@ const messages = {
     "otherApps": "View more apps by TaiOne ↗",
     "studyGuessGood": "Good move! {move} matches {main}",
     "pvpLeaveConfirm": "Tap again to leave",
-    "evalBarLabel": "Black win rate {pct}%"
+    "evalBarLabel": "Black win rate {pct}%",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -419,7 +420,8 @@ const messages = {
     "otherApps": "查看 TaiOne 的其他應用程式 ↗",
     "studyGuessGood": "好手同認！{move} 接近原譜 {main}",
     "pvpLeaveConfirm": "再按一次確認離開",
-    "evalBarLabel": "黑方勝率 {pct}%"
+    "evalBarLabel": "黑方勝率 {pct}%",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -629,7 +631,8 @@ const messages = {
     "otherApps": "查看 TaiOne 的其他应用 ↗",
     "studyGuessGood": "好手同认！{move} 接近原谱 {main}",
     "pvpLeaveConfirm": "再按一次确认离开",
-    "evalBarLabel": "黑方胜率 {pct}%"
+    "evalBarLabel": "黑方胜率 {pct}%",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -839,7 +842,8 @@ const messages = {
     "otherApps": "TaiOne の他のアプリを見る ↗",
     "studyGuessGood": "好手！{move} は本譜 {main} と互角",
     "pvpLeaveConfirm": "もう一度押して退出",
-    "evalBarLabel": "黒の勝率 {pct}%"
+    "evalBarLabel": "黒の勝率 {pct}%",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -1049,7 +1053,8 @@ const messages = {
     "otherApps": "TaiOne의 다른 앱 보기 ↗",
     "studyGuessGood": "좋은 수! {move} ≈ {main}",
     "pvpLeaveConfirm": "한 번 더 눌러 나가기",
-    "evalBarLabel": "흑 승률 {pct}%"
+    "evalBarLabel": "흑 승률 {pct}%",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -1259,7 +1264,8 @@ const messages = {
     "otherApps": "Ver más apps de TaiOne ↗",
     "studyGuessGood": "¡Buena jugada! {move} ≈ {main}",
     "pvpLeaveConfirm": "Pulsa de nuevo para salir",
-    "evalBarLabel": "Victorias negras {pct}%"
+    "evalBarLabel": "Victorias negras {pct}%",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -1469,7 +1475,8 @@ const messages = {
     "otherApps": "Ver mais apps de TaiOne ↗",
     "studyGuessGood": "Boa jogada! {move} ≈ {main}",
     "pvpLeaveConfirm": "Toque novamente para sair",
-    "evalBarLabel": "Vitórias pretas {pct}%"
+    "evalBarLabel": "Vitórias pretas {pct}%",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -1679,7 +1686,8 @@ const messages = {
     "otherApps": "Voir d’autres apps de TaiOne ↗",
     "studyGuessGood": "Bon coup ! {move} ≈ {main}",
     "pvpLeaveConfirm": "Appuyez encore pour quitter",
-    "evalBarLabel": "Victoires noires {pct}%"
+    "evalBarLabel": "Victoires noires {pct}%",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -1889,7 +1897,8 @@ const messages = {
     "otherApps": "Weitere Apps von TaiOne ↗",
     "studyGuessGood": "Guter Zug! {move} ≈ {main}",
     "pvpLeaveConfirm": "Zum Verlassen erneut tippen",
-    "evalBarLabel": "Schwarz-Siegquote {pct}%"
+    "evalBarLabel": "Schwarz-Siegquote {pct}%",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -2099,7 +2108,8 @@ const messages = {
     "otherApps": "Altre app di TaiOne ↗",
     "studyGuessGood": "Buona mossa! {move} ≈ {main}",
     "pvpLeaveConfirm": "Tocca ancora per uscire",
-    "evalBarLabel": "Vittorie nere {pct}%"
+    "evalBarLabel": "Vittorie nere {pct}%",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -2309,7 +2319,8 @@ const messages = {
     "otherApps": "Другие приложения TaiOne ↗",
     "studyGuessGood": "Хороший ход! {move} ≈ {main}",
     "pvpLeaveConfirm": "Нажмите ещё раз для выхода",
-    "evalBarLabel": "Шанс чёрных {pct}%"
+    "evalBarLabel": "Шанс чёрных {pct}%",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -2519,7 +2530,8 @@ const messages = {
     "otherApps": "TaiOne’un diğer uygulamaları ↗",
     "studyGuessGood": "İyi hamle! {move} ≈ {main}",
     "pvpLeaveConfirm": "Çıkmak için tekrar dokun",
-    "evalBarLabel": "Siyah kazanma {pct}%"
+    "evalBarLabel": "Siyah kazanma {pct}%",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -2729,7 +2741,8 @@ const messages = {
     "otherApps": "تطبيقات أخرى من TaiOne ↗",
     "studyGuessGood": "نقلة جيدة! {move} ≈ {main}",
     "pvpLeaveConfirm": "اضغط مجدداً للمغادرة",
-    "evalBarLabel": "فوز الأسود {pct}%"
+    "evalBarLabel": "فوز الأسود {pct}%",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2939,7 +2952,8 @@ const messages = {
     "otherApps": "TaiOne के अन्य ऐप देखें ↗",
     "studyGuessGood": "अच्छी चाल! {move} ≈ {main}",
     "pvpLeaveConfirm": "छोड़ने के लिए फिर दबाएँ",
-    "evalBarLabel": "काले की जीत {pct}%"
+    "evalBarLabel": "काले की जीत {pct}%",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -3149,7 +3163,8 @@ const messages = {
     "otherApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
     "studyGuessGood": "ভালো চাল! {move} ≈ {main}",
     "pvpLeaveConfirm": "বের হতে আবার ট্যাপ করুন",
-    "evalBarLabel": "কালোর জয় {pct}%"
+    "evalBarLabel": "কালোর জয় {pct}%",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3359,7 +3374,8 @@ const messages = {
     "otherApps": "Lihat aplikasi lain oleh TaiOne ↗",
     "studyGuessGood": "Langkah bagus! {move} ≈ {main}",
     "pvpLeaveConfirm": "Ketuk lagi untuk keluar",
-    "evalBarLabel": "Peluang hitam {pct}%"
+    "evalBarLabel": "Peluang hitam {pct}%",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3569,7 +3585,8 @@ const messages = {
     "otherApps": "Xem thêm ứng dụng của TaiOne ↗",
     "studyGuessGood": "Nước hay! {move} ≈ {main}",
     "pvpLeaveConfirm": "Chạm lại để rời",
-    "evalBarLabel": "Tỷ lệ đen thắng {pct}%"
+    "evalBarLabel": "Tỷ lệ đen thắng {pct}%",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -3779,7 +3796,8 @@ const messages = {
     "otherApps": "ดูแอปอื่นของ TaiOne ↗",
     "studyGuessGood": "ตาเดินดี! {move} ≈ {main}",
     "pvpLeaveConfirm": "แตะอีกครั้งเพื่อออก",
-    "evalBarLabel": "โอกาสชนะฝ่ายดำ {pct}%"
+    "evalBarLabel": "โอกาสชนะฝ่ายดำ {pct}%",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 

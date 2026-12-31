@@ -13,7 +13,7 @@ const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 function stripAllowedOfflineBlocks(html) {
   return html
     .replace(/window\.__GOMOKU_MASTER_EMBED__ = [\s\S]*?;\n<\/script>/, '</script>')
-    .replace('href="https://peterkuo.github.io/webApps/"', '')
+    .replace('href="https://peterkuo.github.io/webApps/"', '').replace(/href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"/g, '')
     .replace(/<script>\n'use strict';\n\n\/\/ Zero-dependency WebRTC P2P[\s\S]*?<\/script>/, '');
 }
 
